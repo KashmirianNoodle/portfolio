@@ -7,16 +7,24 @@ const knowledgeBase = `
 # About Mir Shafeeq
 
 ## Professional Summary
-Backend Engineer with 3+ years of experience building high-performance, cloud-native systems. Specialized in Node.js, TypeScript, AWS serverless architecture, and event-driven systems.
+Backend Engineer with 4+ years of experience building scalable, cloud-native systems. Specialized in Node.js, TypeScript, AWS serverless architecture, event-driven systems, and LLM-powered workflows.
 
 ## Current Role
+Senior Backend Developer at Playback Health (Feb 2026 – Present), clinical documentation platform
+- Architected a greenfield REST API replacing a legacy GraphQL backend: 100+ endpoints in about 11 weeks
+- Designed an event-driven notification platform (SNS, Lambda) for email, SMS and push across US/EU
+- Launched a reminder platform on EventBridge Scheduler, cutting redundant reminders by 25%
+- Built realtime transcription over WebSockets (ElevenLabs) and resumable chunked uploads on S3
+- Modernized LLM clinical-note generation with AWS Bedrock and Groq
+- Led the EU data-residency rollout across 8+ services
+
+## Previous Experience
 Backend Developer at Atomic House (May 2025 – Nov 2025)
 - Reduced P95 latency from 180ms to 45ms via DynamoDB migration
 - Cut database queries by 70% using Redis caching
 - Improved API performance by 60% for 50K+ daily requests
 - Refactored monolith reducing complexity by 35%
 
-## Previous Experience
 1. Software Development Engineer at Zithara (Mar 2024 – Oct 2024)
    - Built dynamic query builder processing 100K+ records in <2s
    - Designed AWS EventBridge scheduler for 500+ campaigns/month
@@ -34,6 +42,7 @@ Backend Developer at Atomic House (May 2025 – Nov 2025)
 - Databases: PostgreSQL, DynamoDB, MongoDB, Redis
 - Cloud: AWS Lambda, EC2, S3, API Gateway, EventBridge, SNS, SQS
 - Architecture: Microservices, Event-Driven, Caching Strategies, System Design
+- AI & LLM: AWS Bedrock, Groq, LangChain, ElevenLabs
 - Tools: Docker, Git, Jest, Sequelize, Prisma
 
 ## Key Achievements
@@ -43,7 +52,7 @@ Backend Developer at Atomic House (May 2025 – Nov 2025)
 - Built systems handling 2M+ requests daily
 
 ## Education
-Computer Science background with focus on distributed systems and backend development.
+Bachelor of Engineering in Computer Science, University of Jammu (2017 – 2021).
 
 ## Contact
 Email: xackfaizu@gmail.com
@@ -76,11 +85,11 @@ async function getChatbotResponse(message, history) {
 
   // Pattern matching for common questions
   if (lowerMessage.includes('experience') || lowerMessage.includes('years')) {
-    return "I have 3+ years of professional experience as a Backend Engineer. I've worked at Atomic House, Zithara, and Growpital, progressively taking on more complex challenges. My experience spans from building payment systems processing Rs 100Cr+ to optimizing high-traffic APIs handling 50K+ daily requests.";
+    return "I have 4+ years of professional experience as a Backend Engineer. I'm currently a Senior Backend Developer at Playback Health, a clinical documentation platform, where I architected a REST API (100+ endpoints in about 11 weeks), an event-driven notification platform across US/EU, and LLM-powered clinical workflows. Before that I worked at Atomic House, Zithara, and Growpital, including a payment system that grew to Rs 100Cr+ in capital.";
   }
 
   if (lowerMessage.includes('aws') || lowerMessage.includes('cloud')) {
-    return "I have extensive AWS experience! I've worked with Lambda for serverless functions, DynamoDB for NoSQL storage, EventBridge for event scheduling, SNS/SQS for messaging, API Gateway for REST APIs, and EC2/ECS for compute. At Atomic House, I reduced P95 latency from 180ms to 45ms by migrating to DynamoDB with optimized partition keys.";
+    return "I have extensive AWS experience! At Playback Health I run a REST API on Lambda with Serverless v4, an SNS-based notification platform, EventBridge Scheduler reminders, Bedrock for LLM note generation, and led an EU (eu-central-1) data-residency rollout with CloudFront geo routing. I've also worked with Lambda for serverless functions, DynamoDB for NoSQL storage, EventBridge for event scheduling, SNS/SQS for messaging, API Gateway for REST APIs, and EC2/ECS for compute. At Atomic House, I reduced P95 latency from 180ms to 45ms by migrating to DynamoDB with optimized partition keys.";
   }
 
   if (lowerMessage.includes('database') || lowerMessage.includes('db')) {
@@ -99,6 +108,10 @@ async function getChatbotResponse(message, history) {
     return "My tech stack: Backend - Node.js, TypeScript, Express, NestJS. Databases - PostgreSQL, DynamoDB, MongoDB, Redis. Cloud - AWS (Lambda, EC2, S3, EventBridge, SNS, SQS). Architecture - Microservices, Event-Driven patterns. I'm always learning and recently added NestJS to my toolkit for building scalable server-side applications.";
   }
 
+  if (lowerMessage.includes(' ai') || lowerMessage.includes('llm') || lowerMessage.includes('bedrock')) {
+    return "At Playback Health I modernized LLM clinical-note generation using AWS Bedrock and Groq: containerized the Lambdas, migrated AWS SDK v2 to v3, added After Visit Summary drafting and automated PDF translation. I also built realtime transcription over WebSockets with ElevenLabs.";
+  }
+
   if (lowerMessage.includes('event') || lowerMessage.includes('async')) {
     return "I specialize in event-driven architecture! I've built systems using AWS SNS/SQS for asynchronous message processing, EventBridge for scheduled campaigns (500+/month), and implemented idempotent consumers with retry strategies. This architecture pattern is great for decoupling services and handling high-scale workloads reliably.";
   }
@@ -112,7 +125,7 @@ async function getChatbotResponse(message, history) {
   }
 
   // Default response
-  return "That's a great question! Based on Mir's experience as a Backend Engineer with 3+ years in Node.js, AWS, and distributed systems, I can help you learn more about his technical skills, projects, or achievements. Could you be more specific about what you'd like to know?";
+  return "That's a great question! Based on Mir's experience as a Backend Engineer with 4+ years in Node.js, AWS, and distributed systems, I can help you learn more about his technical skills, projects, or achievements. Could you be more specific about what you'd like to know?";
 }
 
 export default function ExperienceChatbot({ className = '', minimal = false }) {

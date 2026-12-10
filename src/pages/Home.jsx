@@ -30,7 +30,7 @@ export default function Home() {
           >
             <div className="space-y-4">
               <p className="text-primary text-sm tracking-widest uppercase">
-                Backend Engineer
+                Senior Backend Engineer
               </p>
 
               <h1 className="text-4xl md:text-5xl font-bold leading-tight">
@@ -38,9 +38,9 @@ export default function Home() {
               </h1>
 
               <p className="text-white/70 text-lg max-w-xl leading-relaxed">
-                I design scalable, event-driven backend systems with
-                high-performance data layers and secure authentication flows.
-                Focused on cloud-native architecture and production-grade reliability.
+                4+ years building scalable, event-driven backend systems on
+                Node.js, TypeScript and AWS serverless. Currently building APIs,
+                notification platforms and LLM-powered clinical workflows in healthcare.
               </p>
             </div>
 
@@ -125,7 +125,7 @@ export default function Home() {
           </GlassCard>
 
           <GlassCard>
-            <Counter value={40} label="DB Read Optimization (%)" />
+            <Counter value={100} label="REST Endpoints in ~11 Weeks (+)" />
           </GlassCard>
 
           <GlassCard>

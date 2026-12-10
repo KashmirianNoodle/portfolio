@@ -15,6 +15,7 @@ const skillGroups = [
     skills: [
       "Node.js",
       "Express.js",
+      "REST / OpenAPI",
       "GraphQL",
       "Sequelize ORM",
       "Socket.io",
@@ -41,8 +42,27 @@ const skillGroups = [
       "S3",
       "SNS",
       "SQS",
+      "EventBridge",
       "Cognito",
+      "CloudFront",
+      "EC2",
+      "ECS",
+      "ECR",
+      "SSM",
+      "VPC",
       "Serverless Framework"
+    ]
+  },
+  {
+    title: "AI & LLM",
+    icon: "🤖",
+    skills: [
+      "AWS Bedrock",
+      "Groq",
+      "LangChain",
+      "ElevenLabs",
+      "Textract / Translate",
+      "Prompt Design"
     ]
   },
   {
@@ -63,6 +83,7 @@ const skillGroups = [
     skills: [
       "Docker",
       "CI/CD Pipelines",
+      "CodeBuild / CodePipeline",
       "Git",
       "Jest",
       "Postman",

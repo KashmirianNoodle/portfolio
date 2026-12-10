@@ -6,6 +6,25 @@ import WebGLBackground from "../components/WebGLBackground";
 
 const experiences = [
   {
+    role: "Senior Backend Developer",
+    company: "Playback Health",
+    type: "Clinical Documentation Platform",
+    date: "Feb 2026 – Present",
+    location: "Remote",
+    impact:
+      "Shipped 100+ endpoints for a new REST API in about 11 weeks, replacing a legacy GraphQL backend, and led the EU data-residency rollout across 8+ services.",
+    tech: ["Node.js", "Express", "AWS Lambda", "Serverless v4", "PostgreSQL", "Redis", "SNS", "EventBridge", "AWS Bedrock", "Groq", "ElevenLabs"],
+    points: [
+      "Architected a greenfield REST API (Node.js, Express on AWS Lambda, Serverless v4, PostgreSQL, Redis) replacing a legacy GraphQL backend, delivering 100+ endpoints in about 11 weeks with a GraphQL parity test suite.",
+      "Designed an event-driven notification platform (SNS, Lambda) for email, SMS and push across US/EU; migrated 11 event types with zero-downtime dual routing and idempotency guards.",
+      "Launched a serverless reminder platform on EventBridge Scheduler, cutting redundant reminders by 25%.",
+      "Built realtime transcription over WebSockets (ElevenLabs) and a resumable chunked audio upload pipeline on S3.",
+      "Modernized LLM clinical-note generation (AWS Bedrock, Groq): containerized Lambdas, migrated AWS SDK v2 to v3, added After Visit Summary drafting and automated PDF translation.",
+      "Led the EU data-residency rollout (eu-central-1) across 8+ services; built a geo-aware service-discovery API with CloudFront viewer-country routing.",
+      "Hardened multi-tenancy, security and EHR integrations (ModMed, Epic)."
+    ]
+  },
+  {
     role: "Backend Developer",
     company: "Atomic House",
     type: "Bookmark Management Startup",
@@ -32,12 +51,11 @@ const experiences = [
       "Enabled real-time CRM workflows, automated campaigns, and strengthened platform security.",
     tech: ["AWS", "EventBridge", "WebSockets", "Redis", "Cognito"],
     points: [
-      "Built a dynamic query builder enabling efficient querying of leads, customers, and campaigns.",
-      "Designed and implemented campaign scheduling using AWS EventBridge.",
-      "Developed a real-time chat system using WebSockets and Redis Pub/Sub.",
-      "Implemented custom authentication and MFA using AWS Cognito.",
-      "Engineered loyalty and referral programs.",
-      "Integrated wallet and payment systems with third-party providers."
+      "Created a filter-driven query builder that generates SQL at runtime for leads, customers, and campaigns.",
+      "Automated campaign scheduling using AWS EventBridge for recurring and delayed campaigns.",
+      "Developed a real-time chat system using WebSockets and Redis Pub/Sub, processing social media webhooks and delivering messages with low latency.",
+      "Implemented custom authentication and MFA using AWS Cognito (Email & SMS).",
+      "Engineered loyalty and referral programs and integrated a third-party wallet and payment system."
     ]
   },
   {
@@ -50,10 +68,10 @@ const experiences = [
       "Supported transactions contributing to ₹100 Cr+ in capital and improved backend reliability.",
     tech: ["Node.js", "AWS", "Cognito", "Jest", "Pub/Sub"],
     points: [
-      "Contributed to a publish–subscribe based payment processing system supporting ₹100 Cr+ in capital.",
-      "Built a user impersonation feature using AWS Cognito tokens.",
-      "Integrated Zoho and Digio for document workflows.",
-      "Improved backend reliability with API validations and unit tests."
+      "Designed and developed a publish–subscribe payment processing system that handled transactions as the platform grew to ₹100 Cr+ in total capital.",
+      "Introduced a user impersonation feature using AWS Cognito tokens, reducing customer issue debugging time.",
+      "Integrated Zoho and Digio for e-signing and contact management, reducing document processing time by 40%.",
+      "Improved backend reliability with API validations and unit tests (Jest), increasing test coverage by 30%."
     ]
   }
 ];
@@ -81,7 +99,7 @@ export default function Experience() {
           <div >
             <PageHeader
               title="Experience"
-              subtitle="Building scalable backend systems across startups, fintech, and SaaS platforms."
+              subtitle="Building scalable backend systems across healthcare, fintech, and SaaS platforms."
             />
 
             {/* timeline stays the same */}

@@ -5,6 +5,26 @@ import WebGLBackground from "../components/WebGLBackground";
 
 const achievements = [
   {
+    metric: "100+",
+    title: "Endpoints in ~11 Weeks",
+    desc: "Delivered a greenfield REST API replacing a legacy GraphQL backend, backed by a GraphQL parity test suite."
+  },
+  {
+    metric: "8+ services",
+    title: "EU Data-Residency Rollout",
+    desc: "Led the eu-central-1 rollout and built a geo-aware service-discovery API with CloudFront viewer-country routing."
+  },
+  {
+    metric: "11 events",
+    title: "Zero-Downtime Notification Migration",
+    desc: "Migrated notification event types to an SNS/Lambda platform using dual routing and idempotency guards."
+  },
+  {
+    metric: "25%",
+    title: "Fewer Redundant Reminders",
+    desc: "Launched a serverless reminder platform on EventBridge Scheduler."
+  },
+  {
     metric: "$800 / month",
     title: "Infrastructure Cost Reduction",
     desc: "Reduced infrastructure costs through intelligent caching and query optimization."

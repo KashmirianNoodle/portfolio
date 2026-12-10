@@ -1,7 +1,7 @@
 export const personalInfo = {
   name: "Mir Shafeeq",
-  title: "Backend Engineer | Node.js • TypeScript • AWS Serverless",
-  summary: "Backend engineer with 3+ years building high-performance, cloud-native systems processing millions of requests. Specialized in AWS serverless, event-driven systems, database migrations, and large-scale optimizations.",
+  title: "Senior Backend Engineer | Node.js • TypeScript • AWS Serverless",
+  summary: "Backend developer with 4+ years building scalable, cloud-native systems with Node.js, TypeScript, and AWS serverless. Strong in RESTful API design, event-driven architectures, real-time systems (WebSockets), and high-performance data layers on PostgreSQL and DynamoDB. Recent work in healthcare spans greenfield API design, multi-channel notification platforms, and LLM-powered clinical workflows.",
   email: "xackfaizu@gmail.com",
   linkedin: "https://linkedin.com/in/kashmirinoodle",
   github: "https://github.com/KashmirianNoodle",
@@ -15,6 +15,12 @@ export const metrics = [
 ];
 
 export const experiences = [
+  {
+    company: "Playback Health",
+    role: "Senior Backend Developer",
+    period: "Feb 2026 – Present",
+    highlights: ["Greenfield REST API replacing legacy GraphQL: 100+ endpoints in ~11 weeks", "Event-driven notification platform (email, SMS, push) across US/EU", "EventBridge Scheduler reminders cut redundant reminders by 25%", "Led EU data-residency rollout across 8+ services"],
+  },
   {
     company: "Atomic House",
     role: "Backend Developer",
@@ -37,6 +43,16 @@ export const experiences = [
 
 export const systemDesigns = [
   {
+    title: "Multi-Region Notification Platform",
+    stack: "AWS SNS + Lambda + EventBridge Scheduler",
+    description: "Event-driven fan-out for email, SMS and push across US and EU regions. Migrated 11 event types with zero-downtime dual routing and idempotency guards.",
+  },
+  {
+    title: "EU Data Residency & Geo Routing",
+    stack: "AWS (eu-central-1) + CloudFront + Lambda",
+    description: "Rolled out region-isolated deployments across 8+ services, with a geo-aware service-discovery API that routes clients using CloudFront viewer-country headers.",
+  },
+  {
     title: "High-Performance Caching Layer",
     stack: "Node.js + Redis + DynamoDB",
     description: "Designed a multi-tier caching architecture reducing DB load by 70%. Implemented TTL-based invalidation and write-through strategies.",
@@ -54,6 +70,27 @@ export const systemDesigns = [
 ];
 
 export const projects = [
+  {
+    title: "Greenfield REST API (GraphQL Replacement)",
+    description: "Serverless REST API replacing a legacy GraphQL backend for a clinical documentation platform.",
+    tech: ["Node.js", "Express", "AWS Lambda", "Serverless v4", "PostgreSQL", "Redis"],
+    impact: "100+ endpoints delivered in about 11 weeks",
+    details: "Designed the API surface with OpenAPI and backed the migration with a GraphQL parity test suite so clients could move over safely.",
+  },
+  {
+    title: "Event-Driven Notification Platform",
+    description: "Multi-channel email, SMS and push notifications across US and EU regions.",
+    tech: ["AWS SNS", "Lambda", "EventBridge Scheduler"],
+    impact: "11 event types migrated with zero downtime; 25% fewer redundant reminders",
+    details: "Used dual routing during migration and idempotency guards on consumers. Moved reminders onto EventBridge Scheduler to remove duplicate sends.",
+  },
+  {
+    title: "Realtime Transcription & LLM Clinical Notes",
+    description: "Live transcription over WebSockets with LLM-generated clinical notes and visit summaries.",
+    tech: ["WebSockets", "ElevenLabs", "AWS Bedrock", "Groq", "S3"],
+    impact: "Resumable chunked audio uploads and automated PDF translation",
+    details: "Containerized the note-generation Lambdas, migrated AWS SDK v2 to v3, and added After Visit Summary drafting.",
+  },
   {
     title: "Dynamic Query Builder Engine",
     description: "Flexible segmentation engine enabling real-time filtering of 100K+ records using 15+ operators with nested AND/OR conditions.",

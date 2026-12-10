@@ -8,12 +8,12 @@ const commands = [
   {
     cmd: "stack",
     output:
-      "Node.js · TypeScript · Express · AWS · DynamoDB · PostgreSQL · Redis · GraphQL · WebSockets",
+      "Node.js · TypeScript · Express · AWS Lambda · PostgreSQL · DynamoDB · Redis · WebSockets · Bedrock",
   },
   {
     cmd: "focus",
     output:
-      "Distributed Systems · Event-Driven Architecture · Microservices · Auth · Caching · Serverless",
+      "Serverless APIs · Event-Driven Architecture · Real-Time Systems · LLM Workflows · Multi-Region",
   },
 ];
 
