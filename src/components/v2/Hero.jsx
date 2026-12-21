@@ -53,14 +53,23 @@ export default function Hero() {
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent md:via-ink/40" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
+      {/* Mobile: the globe fills the screen, so fade its top to keep the intro text readable. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-ink via-ink/80 to-transparent md:hidden" />
 
       <div className="pointer-events-none relative mx-auto flex min-h-[calc(100svh-3rem)] max-w-[1400px] flex-col justify-between px-4 md:px-8 py-10">
         <div className="flex items-start justify-between gap-6">
-          <p className="label max-w-xs">
-            <span className="text-signal">●</span> {profile.role}
-            <br />
-            {profile.tagline}
-          </p>
+          <div className="label">
+            <p className="flex items-center gap-2 text-paper">
+              <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
+              {profile.role}
+            </p>
+            {/* Whole items wrap together, so a line never starts with a stray separator. */}
+            <ul className="mt-2 flex max-w-[24rem] flex-wrap gap-x-4 gap-y-1 pl-3.5" aria-label="Focus areas">
+              {profile.tagline.split(" · ").map((t) => (
+                <li key={t} className="whitespace-nowrap">{t}</li>
+              ))}
+            </ul>
+          </div>
           <div className="hidden md:block text-right pointer-events-auto">
             <PeerList />
           </div>

@@ -23,13 +23,13 @@ export default function Section({ id, index, label, title, children, className =
   const readers = peers.filter((p) => p.section === id && p.id !== me?.id);
 
   return (
-    <section id={id} ref={ref} data-live-section={id} className={`relative mx-auto max-w-[1400px] px-4 md:px-8 py-24 md:py-32 ${className}`}>
+    <section id={id} ref={ref} data-live-section={id} className={`relative mx-auto max-w-[1400px] px-4 md:px-8 py-24 md:py-32 -scroll-mt-4 md:-scroll-mt-12 ${className}`}>
       {(label || title) && (
         <div className="mb-12 md:mb-16">
           <div className="flex items-center gap-4 border-t hairline pt-4">
             <span className="label text-signal">{index}</span>
-            <span className="label">{label}</span>
-            <span className="ml-auto flex items-center gap-2 label">
+            <span className="label min-w-0">{label}</span>
+            <span className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap label">
               {readers.length > 0 ? (
                 <>
                   <span className="flex -space-x-1">
@@ -40,7 +40,7 @@ export default function Section({ id, index, label, title, children, className =
                   <span className="text-paper">{readers.length}</span> reading now
                 </>
               ) : (
-                <span className="opacity-60">just you here</span>
+                <span className="hidden sm:inline opacity-60">just you here</span>
               )}
             </span>
           </div>

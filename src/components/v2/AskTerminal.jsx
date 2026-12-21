@@ -48,6 +48,11 @@ function builtin(cmd) {
 
 const ts = () => new Date().toLocaleTimeString("en-GB", { hour12: false });
 
+// Soft per-visit cap (the server enforces the real limits).
+const SESSION_KEY = "ai-questions";
+const SESSION_MAX = 15;
+const askedThisVisit = () => Number(sessionStorage.getItem(SESSION_KEY) || 0);
+
 export default function AskTerminal() {
   const wrap = useRef(null);
   const screen = useRef(null);
@@ -107,6 +112,11 @@ export default function AskTerminal() {
   }, [lines, typing]);
 
   const ask = async (question) => {
+    if (askedThisVisit() >= SESSION_MAX) {
+      push({ kind: "err", text: `that's ${SESSION_MAX} questions this visit. for anything else: ${profile.email}` });
+      return;
+    }
+    sessionStorage.setItem(SESSION_KEY, String(askedThisVisit() + 1));
     convo.current = [...convo.current, { role: "user", content: question }].slice(-8);
     const id = push({ kind: "ai", text: "" });
     setBusy(true);
@@ -198,7 +208,7 @@ export default function AskTerminal() {
           </span>
         </div>
 
-        <div ref={screen} className="h-[420px] overflow-y-auto px-4 py-4 font-mono text-[13px] leading-6 md:px-6" aria-live="polite">
+        <div ref={screen} className="h-[min(340px,55svh)] md:h-[420px] overflow-y-auto overscroll-contain px-4 py-4 font-mono text-[13px] leading-6 md:px-6" aria-live="polite">
           {lines.map((l) => (
             <div key={l.id} className="animate-fadeIn">
               {l.kind === "cmd" && (
@@ -256,7 +266,7 @@ export default function AskTerminal() {
             key={s}
             disabled={!booted || busy}
             onClick={() => run(s)}
-            className="rounded-full border hairline px-3 py-1.5 text-xs text-paper/80 transition hover:border-signal hover:text-signal disabled:opacity-40"
+            className="rounded-full border hairline px-3.5 py-2 text-[13px] leading-none text-paper/85 transition hover:border-signal hover:text-signal focus-visible:border-signal focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             {s}
           </button>

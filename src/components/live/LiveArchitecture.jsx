@@ -13,6 +13,8 @@ import { prefersReducedMotion } from "../../lib/motion";
  * The traffic and latencies are simulated: no real API is called.
  */
 
+// Touch screens: say "tap", not "click".
+const TAP = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
 const NODES = {
   client: { pos: [-5, 0, 0], label: "Client", short: "Client" },
   gateway: { pos: [-3, 0, 0], label: "API Gateway", short: "APIGW" },
@@ -22,7 +24,7 @@ const NODES = {
   bedrock: { pos: [4.2, 1.5, 0], label: "Bedrock LLM", short: "LLM" },
   sns: { pos: [1.2, -1.6, 0.3], label: "SNS", short: "SNS" },
   sqs: { pos: [3.2, -1.9, 0], label: "SQS", short: "SQS" },
-  worker: { pos: [5.1, -1.2, -0.2], label: "Notify λ", short: "Notify" },
+  worker: { pos: [5.1, -1.2, -0.2], label: "Notify Lambda", short: "Notify" },
 };
 
 const EDGES = [
@@ -38,7 +40,7 @@ const EDGES = [
 
 export const ROUTES = [
   { key: "cache", method: "GET", path: "/v1/patients/:id", hops: ["client", "gateway", "lambda", "redis"], roundTrip: true, latency: [4, 12], status: 200 },
-  { key: "db", method: "GET", path: "/v1/visits?limit=20", hops: ["client", "gateway", "lambda", "postgres"], roundTrip: true, latency: [24, 70], status: 200 },
+  { key: "db", method: "GET", path: "/v1/visits", hops: ["client", "gateway", "lambda", "postgres"], roundTrip: true, latency: [24, 70], status: 200 },
   { key: "llm", method: "POST", path: "/v1/notes/generate", hops: ["client", "gateway", "lambda", "postgres", "bedrock"], roundTrip: true, latency: [900, 2400], status: 201 },
   { key: "notify", method: "POST", path: "/v1/reminders", hops: ["client", "gateway", "lambda", "sns", "sqs", "worker"], roundTrip: false, latency: [18, 40], status: 202 },
 ];
@@ -248,7 +250,7 @@ export default function LiveArchitecture() {
     <section ref={wrapRef} className="relative">
       <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <p className="max-w-xl text-dust">
-          A model of the serverless architecture I build (traffic and latencies are simulated). Click the scene or pick an endpoint.
+          A model of the serverless architecture I build (traffic and latencies are simulated). {TAP ? "Tap" : "Click"} the scene or pick an endpoint.
           When other visitors fire requests, they arrive here in their own color, in real time.
         </p>
         <p className="label">
@@ -289,7 +291,7 @@ export default function LiveArchitecture() {
           </Canvas>
 
           <div className="pointer-events-none absolute left-4 top-4 rounded-md border hairline bg-ink/70 px-2 py-1 text-[10px] text-dust font-mono">
-            click anywhere to send a request
+            {TAP ? "tap" : "click"} anywhere to send a request
           </div>
         </div>
 
@@ -302,7 +304,7 @@ export default function LiveArchitecture() {
                 className="rounded-lg border hairline bg-coal px-3 py-2 text-left text-[11px] hover:border-signal hover:bg-signal/10 transition font-mono"
               >
                 <span className={r.method === "GET" ? "text-live" : "text-signal"}>{r.method}</span>
-                <span className="block truncate text-paper/70">{r.path}</span>
+                <span className="block truncate text-paper/70" title={r.path}>{r.path}</span>
               </button>
             ))}
           </div>

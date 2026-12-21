@@ -1,7 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 import StatusBar from "./v2/StatusBar";
-import ExperienceChatbot from "./ExperienceChatbot";
 import Preloader from "./Preloader";
 import CustomCursor from "./CustomCursor";
 import { LiveProvider } from "./live/LiveProvider";
@@ -25,7 +24,6 @@ export default function Layout() {
         <StatusBar />
         <ScrollProgress />
         <GhostCursors />
-        <ExperienceChatbot minimal />
         <main>
           <Outlet />
         </main>

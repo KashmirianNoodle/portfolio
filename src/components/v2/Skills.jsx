@@ -29,36 +29,46 @@ export function Marquee() {
   );
 }
 
+const K = ({ children }) => <span className="text-signal">"{children}"</span>;
+const V = ({ children }) => <span className="text-live">"{children}"</span>;
+// depth 1 = 2ch indent; continuation lines sit 2ch further in.
+const Line = ({ depth, children }) => (
+  <div style={{ paddingLeft: `${depth * 2 + 2}ch`, textIndent: "-2ch" }}>{children}</div>
+);
+
 export default function Skills() {
   return (
     <Section id="skills" index="06" label="skills · dependencies" title={<>What's in my <span className="font-serif italic font-normal text-signal">package.json</span></>}>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <motion.pre
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="whitespace-pre-wrap break-words rounded-2xl border hairline bg-coal/70 p-6 font-mono text-[13px] leading-7"
+          role="figure"
+          aria-label="Skills, written as a package.json"
+          className="rounded-2xl border hairline bg-coal/70 p-6 font-mono text-[13px] leading-7 break-words"
         >
-          <span className="text-dust">{"{"}</span>
-          {"\n"}  <span className="text-signal">"name"</span>: <span className="text-live">"mir-shafeeq"</span>,
-          {"\n"}  <span className="text-signal">"version"</span>: <span className="text-live">"4.3.0"</span>,
-          {"\n"}  <span className="text-signal">"engines"</span>: {"{ "}<span className="text-signal">"node"</span>: <span className="text-live">"&gt;=18"</span>, <span className="text-signal">"coffee"</span>: <span className="text-live">"*"</span>{" }"},
-          {"\n"}  <span className="text-signal">"dependencies"</span>: {"{"}
+          {/* One block per line; a hanging indent keeps wrapped values under their key. */}
+          <Line depth={0}><span className="text-dust">{"{"}</span></Line>
+          <Line depth={1}><K>name</K>: <V>mir-shafeeq</V>,</Line>
+          <Line depth={1}><K>version</K>: <V>4.3.0</V>,</Line>
+          <Line depth={1}><K>engines</K>: {"{ "}<K>node</K>: <V>{">=18"}</V>, <K>coffee</K>: <V>*</V>{" }"},</Line>
+          <Line depth={1}><K>dependencies</K>: {"{"}</Line>
           {GROUPS.map(([key], gi) => (
-            <span key={key}>
-              {"\n"}    <span className="text-signal">"{key}"</span>: [
+            <Line key={key} depth={2}>
+              <K>{key}</K>: [
               {skills[key].map((s, i) => (
                 <span key={s}>
-                  <span className="text-live">"{s}"</span>
+                  <V>{s}</V>
                   {i < skills[key].length - 1 ? ", " : ""}
                 </span>
               ))}
               ]{gi < GROUPS.length - 1 ? "," : ""}
-            </span>
+            </Line>
           ))}
-          {"\n"}  {"}"}
-          {"\n"}<span className="text-dust">{"}"}</span>
-        </motion.pre>
+          <Line depth={1}>{"}"}</Line>
+          <Line depth={0}><span className="text-dust">{"}"}</span></Line>
+        </motion.div>
 
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border hairline bg-[rgba(237,230,214,0.12)]">
           {GROUPS.map(([key, label]) => (
