@@ -11,9 +11,12 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
+          # Calls public.ping() (supabase/visitors_lockdown.sql): touches the database
+          # without needing read access to any table.
           # --fail makes the job go red when the project is paused, deleted or the
           # secrets point at the wrong project, instead of silently "succeeding".
           curl --fail --silent --show-error --retry 3 --retry-delay 10 -o /dev/null -w "%{http_code}\n" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/visitors?select=visitor_id&limit=1" \
+            -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
+            -H "Content-Type: application/json" -d '{}' \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"

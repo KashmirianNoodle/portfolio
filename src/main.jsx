@@ -5,8 +5,13 @@ import App from "./App";
 import "./index.css";
 import { initBotId } from "botid/client/core";
 
-// Invisible bot check: attaches a challenge to AI requests, verified in api/chat.js.
-initBotId({ protect: [{ path: "/api/chat", method: "POST" }] });
+// Invisible bot check: attaches a challenge to these requests, verified in api/chat.js and api/visit.js.
+initBotId({
+  protect: [
+    { path: "/api/chat", method: "POST" },
+    { path: "/api/visit", method: "POST" },
+  ],
+});
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>
