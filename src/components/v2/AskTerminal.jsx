@@ -107,8 +107,18 @@ export default function AskTerminal() {
     };
   }, [inView, push]);
 
+  // Follow new output only while the reader is at the bottom; don't yank them away from history.
+  const stick = useRef(true);
+  const [hasAbove, setHasAbove] = useState(false);
+  const onScroll = () => {
+    const el = screen.current;
+    if (!el) return;
+    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    setHasAbove(el.scrollTop > 4);
+  };
   useEffect(() => {
-    if (screen.current) screen.current.scrollTop = screen.current.scrollHeight;
+    const el = screen.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [lines, typing]);
 
   const ask = async (question) => {
@@ -150,6 +160,7 @@ export default function AskTerminal() {
   const run = (raw) => {
     const cmd = raw.trim();
     if (!cmd || busy) return;
+    stick.current = true;
     setPast((p) => [cmd, ...p].slice(0, 30));
     setCursor(-1);
     setValue("");
@@ -208,7 +219,13 @@ export default function AskTerminal() {
           </span>
         </div>
 
-        <div ref={screen} className="h-[min(340px,55svh)] md:h-[420px] overflow-y-auto overscroll-contain px-4 py-4 font-mono text-[13px] leading-6 md:px-6" aria-live="polite">
+        <div className="relative">
+        {/* Fade at the top edge when there's earlier output, so it's clear the terminal scrolls on its own. */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-gradient-to-b from-[#0f0e0b] to-transparent transition-opacity ${hasAbove ? "opacity-100" : "opacity-0"}`}
+        />
+        <div ref={screen} onScroll={onScroll} className="h-[min(340px,55svh)] md:h-[420px] overflow-y-auto px-4 py-4 font-mono text-[13px] leading-6 md:px-6" aria-live="polite">
           {lines.map((l) => (
             <div key={l.id} className="animate-fadeIn">
               {l.kind === "cmd" && (
@@ -256,6 +273,7 @@ export default function AskTerminal() {
               />
             </label>
           )}
+        </div>
         </div>
       </div>
 

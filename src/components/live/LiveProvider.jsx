@@ -49,6 +49,8 @@ export function LiveProvider({ children }) {
   const stateRef = useRef({ page: location.pathname, section: "top" });
   const [section, setSectionState] = useState("top"); // for the nav highlight
   const seenRef = useRef(new Set());
+  const [attempt, setAttempt] = useState(0); // bumping it rebuilds the channel
+  const failuresRef = useRef(0);
 
   const log = useCallback((entry) => {
     setFeed((f) => [{ key: `${Date.now()}-${Math.random()}`, at: Date.now(), ...entry }, ...f].slice(0, FEED_MAX));
@@ -68,7 +70,8 @@ export function LiveProvider({ children }) {
 
   useEffect(() => {
     if (!import.meta.env.VITE_SUPABASE_URL) return;
-    let failures = 0;
+    let disposed = false;
+    let retryTimer = null;
 
     const channel = supabase.channel("portfolio-live-v2", {
       config: { presence: { key: me.id }, broadcast: { self: false } },
@@ -98,23 +101,50 @@ export function LiveProvider({ children }) {
       .on("broadcast", { event: "cursor" }, ({ payload }) => emit("cursor", payload))
       .on("broadcast", { event: "packet" }, ({ payload }) => emit("packet", payload))
       .subscribe((status) => {
+        if (disposed) return; // our own cleanup closing the channel
         if (status === "SUBSCRIBED") {
+          failuresRef.current = 0;
           subscribedRef.current = true;
           setConnected(true);
           track();
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           subscribedRef.current = false;
           setConnected(false);
-          if (++failures >= 3) supabase.removeChannel(channel);
+          // Never give up for good: rebuild the channel after 2s, 4s, 8s… capped at 30s.
+          if (!retryTimer) {
+            const delay = Math.min(30000, 2000 * 2 ** failuresRef.current++);
+            retryTimer = setTimeout(() => setAttempt((a) => a + 1), delay);
+          }
         }
       });
 
     channelRef.current = channel;
     return () => {
+      disposed = true;
+      clearTimeout(retryTimer);
       subscribedRef.current = false;
       supabase.removeChannel(channel);
+      // removeChannel only drops the channel from the client's list once the server
+      // confirms (never, if we're offline), and supabase.channel() hands back any
+      // listed channel with the same name. Drop it now so a rebuild gets a fresh one.
+      supabase.realtime._remove?.(channel);
     };
-  }, [me, log, track]);
+  }, [me, log, track, attempt]);
+
+  // Coming back to the tab or getting the network back: reconnect now instead of waiting.
+  useEffect(() => {
+    const revive = () => {
+      if (document.visibilityState !== "visible" || subscribedRef.current) return;
+      failuresRef.current = 0;
+      setAttempt((a) => a + 1);
+    };
+    document.addEventListener("visibilitychange", revive);
+    window.addEventListener("online", revive);
+    return () => {
+      document.removeEventListener("visibilitychange", revive);
+      window.removeEventListener("online", revive);
+    };
+  }, []);
 
   useEffect(() => {
     stateRef.current.page = location.pathname;

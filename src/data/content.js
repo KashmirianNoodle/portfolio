@@ -3,7 +3,7 @@
 export const profile = {
   name: "Mir Shafeeq",
   role: "Senior Backend Engineer",
-  tagline: "Node.js · TypeScript · AWS serverless · LLM systems",
+  tagline: "Node.js · TypeScript · AWS serverless · LLM",
   summary:
     "4+ years building scalable, cloud-native backends: REST APIs, event-driven platforms, real-time systems and LLM-powered clinical workflows. Currently in healthcare; before that, payments and CRM.",
   email: "xackfaizu@gmail.com",

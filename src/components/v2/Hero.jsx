@@ -64,7 +64,7 @@ export default function Hero() {
               {profile.role}
             </p>
             {/* Whole items wrap together, so a line never starts with a stray separator. */}
-            <ul className="mt-2 flex max-w-[24rem] flex-wrap gap-x-4 gap-y-1 pl-3.5" aria-label="Focus areas">
+            <ul className="mt-2 flex max-w-[30rem] flex-wrap gap-x-4 gap-y-1 pl-3.5" aria-label="Focus areas">
               {profile.tagline.split(" · ").map((t) => (
                 <li key={t} className="whitespace-nowrap">{t}</li>
               ))}
