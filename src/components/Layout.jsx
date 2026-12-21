@@ -1,54 +1,37 @@
-import { Outlet, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import Navbar from "./Navbar";
-import AnimatedBackground from "./AnimatedBackground";
-import WebGLBackground from "./WebGLBackground";
-// import ArchitectureFlow from "./ArchitectureFlow"
-// import MatrixRain from './MatrixRain';
-// import WhatsAppWidget from "./WhatsAppWidget";
-// import AIExperienceChatbot from "./AIExperienceChatbot";
+import { Outlet } from "react-router-dom";
+import { motion, useScroll, useSpring } from "framer-motion";
+import StatusBar from "./v2/StatusBar";
+import FloatingReactions from "./v2/FloatingReactions";
 import ExperienceChatbot from "./ExperienceChatbot";
-import { useVisitorTracking } from "../hooks/useVisitorTracking"; 
+import Preloader from "./Preloader";
+import CustomCursor from "./CustomCursor";
+import { LiveProvider } from "./live/LiveProvider";
+import GhostCursors from "./live/GhostCursors";
+import { useVisitorTracking } from "../hooks/useVisitorTracking";
 
-export default function Layout() {
-  const location = useLocation();
-  useVisitorTracking(); 
-  
-  return (
-    <div className="relative min-h-screen overflow-hidden bg-black">
-
-      {/* <WebGLBackground />
-      <AnimatedBackground /> */}
-      <ExperienceChatbot minimal />
-      {/* <WhatsAppWidget phoneNumber={'+919596973984'}/> */}
-    <div className="absolute inset-0 z-20 pointer-events-none">
-        {/* <ArchitectureFlow /> */}
-      {/* <MatrixRain /> */}
-      </div>
-
-      {/* Interactive Particle Background */}
-      {/* <div className="fixed inset-0 pointer-events-none opacity-30 z-0">
-        <InteractiveParticles particleCount={1500} showConnections={true} />
-      </div> */}
-
-      <Navbar />
-      {/* Ambient Glow */}
-      <div className="absolute -top-60 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/20 blur-[160px] rounded-full pointer-events-none" />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 pt-28 pb-16">
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Outlet />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
-  );
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25, mass: 0.3 });
+  return <motion.div style={{ scaleX }} className="fixed inset-x-0 top-12 z-[60] h-px origin-left bg-signal" />;
 }
 
+export default function Layout() {
+  useVisitorTracking();
+
+  return (
+    <LiveProvider>
+      <div className="relative min-h-screen bg-ink text-paper">
+        <Preloader />
+        <CustomCursor />
+        <StatusBar />
+        <ScrollProgress />
+        <GhostCursors />
+        <FloatingReactions />
+        <ExperienceChatbot minimal />
+        <main>
+          <Outlet />
+        </main>
+      </div>
+    </LiveProvider>
+  );
+}

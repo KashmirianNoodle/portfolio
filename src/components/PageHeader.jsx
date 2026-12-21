@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import ScrambleText from "./ScrambleText";
 
 export default function PageHeader({
   title,
@@ -20,7 +21,7 @@ export default function PageHeader({
         text-left
         md:text-center
         ">
-        {title}
+        <ScrambleText text={title} duration={700} delay={150} />
         </h2>
 
 

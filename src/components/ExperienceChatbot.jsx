@@ -203,7 +203,7 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
     return (
       <motion.button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-gradient-to-br from-primary to-blue-500 text-black shadow-2xl"
+        className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-gradient-to-br from-signal to-[#ffb38a] text-black shadow-2xl"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         initial={{ scale: 0 }}
@@ -252,13 +252,13 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
     >
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary/20 to-blue-500/20 backdrop-blur-xl border-b border-white/10 p-4">
+      <div className="bg-gradient-to-r from-primary/20 to-signal/5 backdrop-blur-xl border-b border-white/10 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <motion.div
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ repeat: Infinity, duration: 3 }}
-              className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-blue-500 flex items-center justify-center"
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-signal to-[#ffb38a] flex items-center justify-center"
             >
               <Bot className="text-black" size={20} />
             </motion.div>
@@ -314,8 +314,8 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
                     className={`
                       w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0
                       ${message.role === 'user'
-                        ? 'bg-blue-500'
-                        : 'bg-gradient-to-br from-primary to-blue-500'
+                        ? 'bg-dust'
+                        : 'bg-gradient-to-br from-signal to-[#ffb38a]'
                       }
                     `}
                   >
@@ -331,7 +331,7 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
                     className={`
                       flex-1 p-3 rounded-2xl
                       ${message.role === 'user'
-                        ? 'bg-blue-500/20 border border-blue-500/30 ml-12'
+                        ? 'bg-signal/15 border border-signal/30 ml-12'
                         : 'bg-white/5 border border-white/10 mr-12'
                       }
                     `}
@@ -357,7 +357,7 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
                 animate={{ opacity: 1 }}
                 className="flex gap-3"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-blue-500 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-signal to-[#ffb38a] flex items-center justify-center">
                   <Bot size={16} className="text-black" />
                 </div>
                 <div className="bg-white/5 border border-white/10 p-3 rounded-2xl">
@@ -429,7 +429,7 @@ export default function ExperienceChatbot({ className = '', minimal = false }) {
                 className={`
                   p-3 rounded-xl
                   ${input.trim() && !isLoading
-                    ? 'bg-gradient-to-br from-primary to-blue-500 text-black'
+                    ? 'bg-gradient-to-br from-signal to-[#ffb38a] text-black'
                     : 'bg-white/5 text-white/40 cursor-not-allowed'
                   }
                   transition-all

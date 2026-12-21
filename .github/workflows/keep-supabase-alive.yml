@@ -11,7 +11,9 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/visitors?select=count" \
+          # --fail makes the job go red when the project is paused, deleted or the
+          # secrets point at the wrong project, instead of silently "succeeding".
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 -o /dev/null -w "%{http_code}\n" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/visitors?select=visitor_id&limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"

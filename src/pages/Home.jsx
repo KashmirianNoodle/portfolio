@@ -7,6 +7,9 @@ import FloatingBadges from "../components/FloatingBadges";
 // import EventQueue from "../components/EventQueue";
 import TerminalTyping from './../components/TerminalTyping';
 import MatrixRain from "../components/MatrixRain";
+import ScrambleText from "../components/ScrambleText";
+import Magnetic from "../components/Magnetic";
+import LiveArchitecture from "../components/live/LiveArchitecture";
 
 export default function Home() {
   return (
@@ -34,7 +37,7 @@ export default function Home() {
               </p>
 
               <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-                Hi, I'm <span className="text-primary">Mir Shafeeq</span>
+                Hi, I'm <ScrambleText text="Mir Shafeeq" className="text-primary" delay={400} duration={1100} />
               </h1>
 
               <p className="text-white/70 text-lg max-w-xl leading-relaxed">
@@ -47,22 +50,30 @@ export default function Home() {
             {/* CTA Buttons */}
             <div className="flex flex-wrap gap-4">
 
+              <Magnetic>
               <Link
                 to="/projects"
+                data-cursor="open"
                 className="px-6 py-3 rounded-xl bg-primary text-black font-semibold hover:scale-105 transition"
               >
                 View Projects
               </Link>
+              </Magnetic>
 
+              <Magnetic>
               <Link
                 to="/contact"
+                data-cursor="say hi"
                 className="px-6 py-3 rounded-xl border border-white/20 hover:border-primary transition"
               >
                 Contact Me
               </Link>
+              </Magnetic>
 
+              <Magnetic>
               <a
                 href="/mir_shafeeq_resume.pdf"
+                data-cursor="pdf"
                 download
                 className="
                   px-6 py-3 rounded-xl
@@ -79,6 +90,7 @@ export default function Home() {
                 <Download size={16} />
                 Download CV
               </a>
+              </Magnetic>
 
             </div>
           </motion.div>
@@ -125,7 +137,7 @@ export default function Home() {
           </GlassCard>
 
           <GlassCard>
-            <Counter value={100} label="REST Endpoints in ~11 Weeks (+)" />
+            <Counter value={100} label="REST Endpoints Shipped (+)" />
           </GlassCard>
 
           <GlassCard>
@@ -135,6 +147,16 @@ export default function Home() {
           <GlassCard>
             <Counter value={30} label="Test Coverage Increase (%)" />
           </GlassCard>
+        </motion.div>
+
+        {/* ================= LIVE SYSTEM ================= */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <LiveArchitecture />
         </motion.div>
 
       </div>

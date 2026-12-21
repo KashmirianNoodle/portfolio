@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { parseTimestamp } from "../lib/time";
 
 const ACTIVE_WINDOW = 5 * 60 * 1000;
 
@@ -22,7 +23,7 @@ export default function Dashboard() {
     if (!data) return;
     const now = Date.now();
     setAllVisitors(data);
-    setVisitors(data.filter((v) => now - new Date(v.last_seen).getTime() < ACTIVE_WINDOW));
+    setVisitors(data.filter((v) => now - parseTimestamp(v.last_seen) < ACTIVE_WINDOW));
   };
 
   useEffect(() => {
@@ -34,7 +35,13 @@ export default function Dashboard() {
       .on("postgres_changes", { event: "*", schema: "public", table: "visitors" }, fetchVisitors)
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    // Re-check the active window even when nothing changes, so idle visitors drop off.
+    const refresh = setInterval(fetchVisitors, 30000);
+
+    return () => {
+      clearInterval(refresh);
+      supabase.removeChannel(channel);
+    };
   }, [authorized]);
 
   if (!authorized) {
@@ -149,7 +156,7 @@ export default function Dashboard() {
                   <td className="p-2">{v.screen}</td>
                   <td className="p-2">{v.page}</td>
                   <td className="p-2 max-w-[100px] truncate" title={v.referrer}>{v.referrer}</td>
-                  <td className="p-2 whitespace-nowrap">{new Date(v.last_seen).toLocaleTimeString()}</td>
+                  <td className="p-2 whitespace-nowrap">{new Date(parseTimestamp(v.last_seen)).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

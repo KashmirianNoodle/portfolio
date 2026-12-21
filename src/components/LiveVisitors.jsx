@@ -1,7 +1,7 @@
-import { useVisitorTracking } from "../hooks/useVisitorTracking";
+import { useVisitorList } from "../hooks/useVisitorTracking";
 
 export default function LiveVisitors() {
-  const { visitors } = useVisitorTracking();
+  const { visitors } = useVisitorList();
 
   return (
     <div className="p-4 rounded-2xl shadow bg-black text-white">
