@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLive } from "../live/LiveProvider";
+import { profile } from "../../data/content";
+import { uptime, useNow } from "../../lib/clock";
 
 const NAV = [
   ["now", "Now"],
@@ -12,6 +14,7 @@ const NAV = [
 ];
 
 export default function StatusBar() {
+  const now = useNow(1000);
   const { peers, connected, section } = useLive();
   const [open, setOpen] = useState(false);
   const online = Math.max(1, peers.length);
@@ -23,13 +26,17 @@ export default function StatusBar() {
           mir<span className="text-signal">/</span>shafeeq
         </a>
 
-        {/* Kept to name, presence and nav: time and career length live in their sections. */}
+        {/* Name, career uptime, presence and nav; the local time lives in its own sections. */}
         <span className="flex items-center gap-2 text-dust" title={connected ? "People on this page right now (Supabase Realtime)" : "Connecting…"}>
           <span className="relative flex h-1.5 w-1.5">
             {connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-60" />}
             <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${connected ? "bg-live" : "bg-dust"}`} />
           </span>
           <span className="tabular-nums text-paper">{online}</span> online
+        </span>
+
+        <span className="hidden text-dust lg:inline" title="Time since my first production deploy, Sep 2022">
+          uptime <span className="tabular-nums text-paper">{uptime(profile.careerStart, now)}</span>
         </span>
 
         <span className="ml-auto" />
