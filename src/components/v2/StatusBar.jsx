@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLive } from "../live/LiveProvider";
-import { profile } from "../../data/content";
-import { timeIn, uptime, useNow } from "../../lib/clock";
 
 const NAV = [
   ["now", "Now"],
@@ -14,8 +12,7 @@ const NAV = [
 ];
 
 export default function StatusBar() {
-  const now = useNow(1000);
-  const { peers, connected } = useLive();
+  const { peers, connected, section } = useLive();
   const [open, setOpen] = useState(false);
   const online = Math.max(1, peers.length);
 
@@ -26,30 +23,27 @@ export default function StatusBar() {
           mir<span className="text-signal">/</span>shafeeq
         </a>
 
-        <span className="hidden items-center gap-2 text-live sm:flex">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-live" />
+        {/* Kept to name, presence and nav: time and career length live in their sections. */}
+        <span className="flex items-center gap-2 text-dust" title={connected ? "People on this page right now (Supabase Realtime)" : "Connecting…"}>
+          <span className="relative flex h-1.5 w-1.5">
+            {connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-60" />}
+            <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${connected ? "bg-live" : "bg-dust"}`} />
           </span>
-          all systems operational
-        </span>
-
-        <span className="hidden text-dust lg:inline">
-          IST <span className="tabular-nums text-paper">{timeIn(profile.timezone, now)}</span>
-        </span>
-        <span className="hidden text-dust xl:inline" title="Time since my first production deploy, Sep 2022">
-          uptime <span className="tabular-nums text-paper">{uptime(profile.careerStart, now)}</span>
-        </span>
-
-        <span className="ml-auto flex items-center gap-2 text-dust" title={connected ? "Live via Supabase Realtime" : "Connecting…"}>
-          <span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-signal" : "bg-dust"}`} />
           <span className="tabular-nums text-paper">{online}</span> online
         </span>
 
+        <span className="ml-auto" />
+
         <nav className="hidden items-center gap-5 md:flex">
           {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="text-dust transition hover:text-signal">
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={section === id ? "true" : undefined}
+              className={`relative transition hover:text-signal ${section === id ? "text-paper" : "text-dust"}`}
+            >
               {label}
+              <span className={`absolute -bottom-1 left-0 h-px bg-signal transition-all duration-300 ${section === id ? "w-full" : "w-0"}`} />
             </a>
           ))}
         </nav>
@@ -73,7 +67,8 @@ export default function StatusBar() {
                   key={id}
                   href={`#${id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-3 py-2 font-serif text-3xl italic text-paper"
+                  aria-current={section === id ? "true" : undefined}
+                  className={`flex items-baseline gap-3 py-2 font-serif text-3xl italic ${section === id ? "text-signal" : "text-paper"}`}
                 >
                   <span className="font-mono text-[11px] not-italic text-signal">0{i + 1}</span>
                   {label}

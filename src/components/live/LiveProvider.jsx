@@ -47,6 +47,7 @@ export function LiveProvider({ children }) {
   const subscribedRef = useRef(false);
   const listeners = useRef(new Map());
   const stateRef = useRef({ page: location.pathname, section: "top" });
+  const [section, setSectionState] = useState("top"); // for the nav highlight
   const seenRef = useRef(new Set());
 
   const log = useCallback((entry) => {
@@ -124,6 +125,7 @@ export function LiveProvider({ children }) {
     (section) => {
       if (stateRef.current.section === section) return;
       stateRef.current.section = section;
+      setSectionState(section);
       track();
     },
     [track]
@@ -144,8 +146,8 @@ export function LiveProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ me, peers, connected, feed, send, subscribe, setSection, log, emitLocal }),
-    [me, peers, connected, feed, send, subscribe, setSection, log, emitLocal]
+    () => ({ me, peers, connected, feed, send, subscribe, section, setSection, log, emitLocal }),
+    [me, peers, connected, feed, send, subscribe, section, setSection, log, emitLocal]
   );
   return <LiveContext.Provider value={value}>{children}</LiveContext.Provider>;
 }

@@ -4,7 +4,7 @@ import { getVisitorId } from "../lib/visitorId.js";
 
 const HEARTBEAT_MS = 30000; // the dashboard counts anyone seen in the last 5 minutes as active
 
-// Automated browsers announce themselves; don't count them as visitors.
+// Automated browsers announce themselves; the server labels them as bots.
 const isAutomated = () =>
   navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
 
@@ -20,7 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Records this visit through /api/visit (the server writes to Supabase, fills in
- * location from Vercel's headers and skips bots and non-production deployments).
+ * location from Vercel's headers, labels bots and ignores non-production deployments).
  * The first write is retried; heartbeats keep the visitor "active" while the tab is visible.
  */
 export const useVisitorTracking = () => {
@@ -31,7 +31,6 @@ export const useVisitorTracking = () => {
   pathRef.current = pathname;
 
   useEffect(() => {
-    if (isAutomated()) return;
     const visitor_id = getVisitorId();
     startedRef.current = true;
 
@@ -42,6 +41,7 @@ export const useVisitorTracking = () => {
         page: pathRef.current,
         referrer: document.referrer || "Direct",
         screen: `${window.screen.width}x${window.screen.height}`,
+        automated: isAutomated(),
       };
       for (let attempt = 0; attempt < 4; attempt++) {
         try {

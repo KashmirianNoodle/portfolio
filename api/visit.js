@@ -5,12 +5,22 @@
 // Vercel's own request headers (no third-party lookup an ad blocker can stop),
 // and device details from the User-Agent header rather than what the page claims.
 //
-// Body: { kind: "hello" | "beat", visitor_id, page, referrer?, screen? }
+// Bots are recorded too, labelled with is_bot / bot (supabase/visitors_bots.sql),
+// so the dashboard can keep them out of the human numbers.
+//
+// Body: { kind: "hello" | "beat", visitor_id, page, referrer?, screen?, automated? }
 import { clientIp, sameSite, readJson, isBot } from "./_guard.js";
 import { sb, supabaseReady } from "./_supabase.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|preview|vercel|monitor|curl|wget|python|node-fetch|axios/i;
+const BOT_UA = /[a-z-]*(bot|crawl|spider|slurp|headless\w*|lighthouse|preview|vercel|monitor|curl|wget|python|node-fetch|axios)[a-z-]*/i;
+
+// Names the bot from its User-Agent ("Googlebot", "HeadlessChrome", …), or null for a normal browser.
+function uaBot(ua) {
+  if (!ua) return "no user agent";
+  const m = ua.match(BOT_UA);
+  return m ? m[0].slice(0, 60) : null;
+}
 
 const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 
@@ -63,6 +73,22 @@ function throttled(ip) {
 
 const done = (res, status) => { res.statusCode = status; res.end(); };
 
+// Insert if new (first_seen is only ever set here), then refresh the row.
+async function write(visitor_id, now, full) {
+  const ins = await sb("visitors?on_conflict=visitor_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({ visitor_id, first_seen: now, ...full }),
+  });
+  if (!ins.ok) throw new Error(`insert ${ins.status} ${(await ins.text()).slice(0, 200)}`);
+  const upd = await sb(`visitors?visitor_id=eq.${visitor_id}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(full),
+  });
+  if (!upd.ok) throw new Error(`update ${upd.status} ${(await upd.text()).slice(0, 200)}`);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return done(res, 405);
@@ -74,10 +100,8 @@ export default async function handler(req, res) {
   if (!supabaseReady()) return done(res, 503);
 
   const ua = String(req.headers["user-agent"] || "");
-  if (!ua || BOT_UA.test(ua)) return done(res, 204);
   const ip = clientIp(req);
   if (throttled(ip)) return done(res, 429);
-  if (await isBot(req)) return done(res, 204);
 
   let body;
   try { body = await readJson(req); } catch { return done(res, 400); }
@@ -99,28 +123,28 @@ export default async function handler(req, res) {
       if (r.ok && !/\/0$/.test(r.headers.get("content-range") || "")) return done(res, 204);
     }
 
+    // Label bots instead of dropping them: the User-Agent, the page's own webdriver flag, then BotID.
+    // Only on full writes; heartbeats for an existing row skip this.
+    let bot = uaBot(ua) || (body.automated === true ? "automated browser" : null);
+    if (!bot && (await isBot(req))) bot = req.botid?.isVerifiedBot ? "verified bot" : "flagged by BotID";
+
     const full = {
       ...beat,
       ...deviceInfo(ua),
       ...geo(req),
       ip,
       org: "Unknown",
+      is_bot: Boolean(bot),
+      bot,
       referrer: clip(body.referrer, 300) || "Direct",
       screen: /^\d{2,5}x\d{2,5}$/.test(body.screen || "") ? body.screen : "Unknown",
     };
-    // Insert if new (first_seen is only ever set here), then refresh the row.
-    const ins = await sb("visitors?on_conflict=visitor_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify({ visitor_id, first_seen: now, ...full }),
+    await write(visitor_id, now, full).catch(async (e) => {
+      // Before supabase/visitors_bots.sql has run the bot columns don't exist; record the visit anyway.
+      if (!/is_bot|bot/.test(e.message)) throw e;
+      const { is_bot, bot: _bot, ...rest } = full;
+      await write(visitor_id, now, rest);
     });
-    if (!ins.ok) throw new Error(`insert ${ins.status} ${(await ins.text()).slice(0, 200)}`);
-    const upd = await sb(`visitors?visitor_id=eq.${visitor_id}`, {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify(full),
-    });
-    if (!upd.ok) throw new Error(`update ${upd.status} ${(await upd.text()).slice(0, 200)}`);
     return done(res, 204);
   } catch (e) {
     console.error("visit write failed", e?.message);
