@@ -26,7 +26,7 @@ export default function Contact() {
 
   return (
     <>
-      <Section id="contact" index="06" label="contact · say hello">
+      <Section id="contact" index="07" label="contact · say hello">
         <h2 className="text-[13vw] md:text-[9vw] xl:text-[8.5rem] font-semibold leading-[0.85] tracking-tight">
           Let's build
           <br />

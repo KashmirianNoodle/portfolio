@@ -31,7 +31,7 @@ export function Marquee() {
 
 export default function Skills() {
   return (
-    <Section id="skills" index="05" label="skills · dependencies" title={<>What's in my <span className="font-serif italic font-normal text-signal">package.json</span></>}>
+    <Section id="skills" index="06" label="skills · dependencies" title={<>What's in my <span className="font-serif italic font-normal text-signal">package.json</span></>}>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <motion.pre
           initial={{ opacity: 0, y: 20 }}

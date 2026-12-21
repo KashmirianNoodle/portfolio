@@ -76,10 +76,28 @@ const suggestedQuestions = [
   "Can you explain your event-driven architecture experience?",
 ];
 
-// Simulate Claude API response
+// Real answers come from /api/chat (Groq, server-side). If the AI is unavailable,
+// fall back to the canned answers below so the widget still says something useful.
 async function getChatbotResponse(message, history) {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 800));
+  try {
+    const messages = [...history, { role: "user", content: message }]
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map((m) => ({ role: m.role, content: String(m.content) }))
+      .slice(-8);
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+    const text = await res.text();
+    if (res.ok && text.trim()) return text.trim();
+  } catch {
+    /* fall through to offline answers */
+  }
+  return getOfflineResponse(message);
+}
+
+function getOfflineResponse(message) {
 
   const lowerMessage = message.toLowerCase();
 

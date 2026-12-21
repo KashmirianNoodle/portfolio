@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
 
@@ -12,17 +12,35 @@ const sha = (() => {
   }
 })()
 
+// Serves the Vercel functions in /api during `vite` dev, so the AI terminal works locally.
+function localApi(env) {
+  return {
+    name: 'local-api',
+    configureServer(server) {
+      for (const [k, v] of Object.entries(env)) if (!k.startsWith('VITE_') && !(k in process.env)) process.env[k] = v
+      server.middlewares.use('/api/chat', async (req, res) => {
+        const { default: handler } = await server.ssrLoadModule('/api/chat.js')
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  define: {
-    __BUILD_SHA__: JSON.stringify(sha),
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
-  },
-  plugins: [
-    react({
-      babel: {
-        plugins: [['babel-plugin-react-compiler']],
-      },
-    }),
-  ],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    define: {
+      __BUILD_SHA__: JSON.stringify(sha),
+      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    },
+    plugins: [
+      react({
+        babel: {
+          plugins: [['babel-plugin-react-compiler']],
+        },
+      }),
+      localApi(env),
+    ],
+  }
 })

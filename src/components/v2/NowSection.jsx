@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, GitCommitHorizontal } from "lucide-react";
 import Section from "./Section";
 import { useLive } from "../live/LiveProvider";
@@ -8,8 +8,6 @@ import { hourIn, monthsBetween, relTime, timeIn, useNow } from "../../lib/clock"
 /* global __BUILD_SHA__, __BUILD_TIME__ */
 const BUILD_SHA = typeof __BUILD_SHA__ !== "undefined" ? __BUILD_SHA__ : "dev";
 const BUILD_TIME = typeof __BUILD_TIME__ !== "undefined" ? Date.parse(__BUILD_TIME__) : Date.now();
-
-const EMOJIS = ["👋", "🔥", "🚀", "👏", "🤯", "☕"];
 
 function statusFor(hour) {
   if (hour < 7) return ["asleep", "probably dreaming in stack traces"];
@@ -53,57 +51,6 @@ function useGitHubLatest() {
     };
   }, []);
   return repo;
-}
-
-function ReactionPad() {
-  const { send, emitLocal, log, me, subscribe } = useLive();
-  const [counts, setCounts] = useState({});
-  const last = useRef(0);
-
-  useEffect(() => subscribe("react", ({ emoji }) => setCounts((c) => ({ ...c, [emoji]: (c[emoji] ?? 0) + 1 }))), [subscribe]);
-
-  const react = (emoji) => {
-    const now = performance.now();
-    if (now - last.current < 250) return; // keep it friendly for the realtime quota
-    last.current = now;
-    send("react", { emoji });
-    emitLocal("react", { emoji, id: me?.id, color: me?.color, name: me?.name });
-    log({ type: "react", name: "you", color: me?.color, text: `reacted ${emoji}` });
-  };
-
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {EMOJIS.map((e) => (
-        <button
-          key={e}
-          onClick={() => react(e)}
-          className="group relative flex h-14 items-center justify-center rounded-xl border hairline bg-ink/60 text-2xl transition hover:-translate-y-0.5 hover:border-signal active:scale-90"
-          aria-label={`React ${e}`}
-        >
-          <span className="transition group-hover:scale-125">{e}</span>
-          {counts[e] > 0 && <span className="absolute right-1.5 top-1 font-mono text-[10px] text-dust">{counts[e]}</span>}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Feed() {
-  const { feed } = useLive();
-  const now = useNow(5000);
-  return (
-    <ul className="space-y-2 font-mono text-[12px]">
-      {feed.length === 0 && <li className="text-dust">quiet for now… open this page in a second tab to see it come alive.</li>}
-      {feed.slice(0, 9).map((f) => (
-        <li key={f.key} className="flex items-baseline gap-2 animate-fadeIn">
-          <span className="h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: f.color ?? "#8f887a" }} />
-          <span className="text-paper">{f.name}</span>
-          <span className="truncate text-dust">{f.text}</span>
-          <span className="ml-auto shrink-0 text-dust/70">{relTime(f.at, now)}</span>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 export default function NowSection() {
@@ -163,14 +110,6 @@ export default function NowSection() {
               deployed {relTime(BUILD_TIME, now)} · <span className="text-signal">{BUILD_SHA}</span>
             </p>
           </div>
-        </Card>
-
-        <Card label="send a reaction · everyone online sees it" className="md:col-span-2">
-          <ReactionPad />
-        </Card>
-
-        <Card label="event stream" live className="md:col-span-4">
-          <Feed />
         </Card>
       </div>
     </Section>

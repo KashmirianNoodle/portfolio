@@ -6,7 +6,7 @@ import { work } from "../../data/content";
 export default function WorkList() {
   const [hover, setHover] = useState(null);
   return (
-    <Section id="work" index="04" label="selected work" title={<>Things I've <span className="font-serif italic font-normal text-signal">shipped.</span></>}>
+    <Section id="work" index="05" label="selected work" title={<>Things I've <span className="font-serif italic font-normal text-signal">shipped.</span></>}>
       <ul className="border-b hairline" onMouseLeave={() => setHover(null)}>
         {work.map((w, i) => {
           const active = hover === i;

@@ -27,7 +27,7 @@ export default function ExperienceUptime() {
   return (
     <Section
       id="experience"
-      index="03"
+      index="04"
       label="experience · service history"
       title={<>Four teams, <span className="font-serif italic font-normal text-signal">one</span> habit: shipping.</>}
     >

@@ -6,6 +6,7 @@ import { timeIn, uptime, useNow } from "../../lib/clock";
 
 const NAV = [
   ["now", "Now"],
+  ["ask", "Ask"],
   ["stack", "Stack"],
   ["experience", "Experience"],
   ["work", "Work"],

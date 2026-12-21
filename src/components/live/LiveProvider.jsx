@@ -96,10 +96,6 @@ export function LiveProvider({ children }) {
       })
       .on("broadcast", { event: "cursor" }, ({ payload }) => emit("cursor", payload))
       .on("broadcast", { event: "packet" }, ({ payload }) => emit("packet", payload))
-      .on("broadcast", { event: "react" }, ({ payload }) => {
-        emit("react", payload);
-        log({ type: "react", name: payload.name, color: payload.color, text: `reacted ${payload.emoji}` });
-      })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
           subscribedRef.current = true;

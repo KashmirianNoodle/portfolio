@@ -9,6 +9,7 @@ import WorkList from "../components/v2/WorkList";
 import Skills, { Marquee } from "../components/v2/Skills";
 import Contact from "../components/v2/Contact";
 import LiveArchitecture from "../components/live/LiveArchitecture";
+import AskTerminal from "../components/v2/AskTerminal";
 
 // Old multi-page URLs land on the matching section.
 const LEGACY = {
@@ -36,8 +37,16 @@ export default function LiveHome() {
       <Impact />
       <NowSection />
       <Section
-        id="stack"
+        id="ask"
         index="02"
+        label="terminal · ai"
+        title={<>Skip the résumé. <span className="font-serif italic font-normal text-signal">Ask the terminal.</span></>}
+      >
+        <AskTerminal />
+      </Section>
+      <Section
+        id="stack"
+        index="03"
         label="playground · simulated stack"
         title={<>Don't take my word for it. <span className="font-serif italic font-normal text-signal">Send a request.</span></>}
       >
