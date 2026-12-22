@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Search } from "lucide-react";
 import { useLive } from "../live/LiveProvider";
+import { SHORTCUT } from "../CommandPalette";
 import { profile } from "../../data/content";
 import { uptime, useNow } from "../../lib/clock";
 
@@ -55,6 +57,26 @@ export default function StatusBar() {
           ))}
         </nav>
 
+        <button
+          onClick={() => window.dispatchEvent(new Event("palette:open"))}
+          className="hidden items-center gap-2 rounded-md border hairline px-2 py-1 text-dust transition hover:border-signal hover:text-signal md:flex"
+          aria-label="Open command palette"
+          title="Jump anywhere, copy email, or ask the AI"
+        >
+          <Search size={11} />
+          <span className="normal-case tracking-normal">{SHORTCUT}</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setOpen(false);
+            window.dispatchEvent(new Event("palette:open"));
+          }}
+          className="px-3 py-3.5 text-paper md:hidden"
+          aria-label="Open command palette"
+        >
+          <Search size={15} />
+        </button>
         <button className="-mr-3 px-3 py-3.5 md:hidden text-paper" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
           {open ? "close" : "menu"}
         </button>

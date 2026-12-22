@@ -215,6 +215,15 @@ export default function LiveArchitecture() {
     feedLog({ type: "packet", name: "you", color: "#ff5a1f", text: `sent ${route.method} ${route.path}` });
   };
 
+  // The command palette can fire a request too.
+  const sendRef = useRef(sendRequest);
+  sendRef.current = sendRequest;
+  useEffect(() => {
+    const onSend = () => sendRef.current();
+    window.addEventListener("palette:send-request", onSend);
+    return () => window.removeEventListener("palette:send-request", onSend);
+  }, []);
+
   // Requests from other visitors
   useEffect(
     () =>

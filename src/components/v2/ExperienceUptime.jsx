@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import Section from "./Section";
@@ -24,6 +24,12 @@ function UptimeBar({ months, current }) {
 
 export default function ExperienceUptime() {
   const [open, setOpen] = useState(0);
+  // The command palette can open a specific job.
+  useEffect(() => {
+    const onOpen = (e) => setOpen(e.detail?.index ?? 0);
+    window.addEventListener("palette:open-job", onOpen);
+    return () => window.removeEventListener("palette:open-job", onOpen);
+  }, []);
   return (
     <Section
       id="experience"

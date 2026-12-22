@@ -66,6 +66,8 @@ export default function AskTerminal() {
   const [past, setPast] = useState([]);
   const [cursor, setCursor] = useState(-1);
   const convo = useRef([]); // AI conversation history
+  const pending = useRef(null); // a question from the command palette, waiting for the boot
+  const [pendingTick, setPendingTick] = useState(0);
 
   const push = useCallback((line) => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -76,7 +78,7 @@ export default function AskTerminal() {
   // Boot sequence: type a few commands, like the old hero terminal.
   useEffect(() => {
     if (!inView) return;
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || pending.current) {
       BOOT.forEach(([c, o]) => {
         push({ kind: "cmd", text: c });
         push({ kind: "out", text: o });
@@ -174,6 +176,25 @@ export default function AskTerminal() {
     if (out) return push({ kind: "out", text: out });
     ask(cmd);
   };
+
+  // Questions sent from the command palette: run now, or once the terminal is ready.
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    const onAsk = (e) => {
+      const q = e.detail?.question?.trim();
+      if (q) pending.current = q;
+      setPendingTick((t) => t + 1);
+    };
+    window.addEventListener("palette:ask", onAsk);
+    return () => window.removeEventListener("palette:ask", onAsk);
+  }, []);
+  useEffect(() => {
+    if (!booted || busy || !pending.current) return;
+    const q = pending.current;
+    pending.current = null;
+    runRef.current(q);
+  }, [booted, busy, pendingTick]);
 
   const onKey = (e) => {
     if (e.key === "Enter") run(value);
