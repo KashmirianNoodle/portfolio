@@ -269,7 +269,7 @@ export default function AskTerminal() {
                 autoComplete="off"
                 placeholder={busy ? "" : "ask anything about my work…"}
                 aria-label="Terminal input"
-                className="min-w-0 flex-1 bg-transparent text-paper caret-signal outline-none placeholder:text-dust/50"
+                className="min-w-0 flex-1 bg-transparent text-[16px] md:text-[13px] text-paper caret-signal outline-none placeholder:text-dust/50"
               />
             </label>
           )}
@@ -284,7 +284,7 @@ export default function AskTerminal() {
             key={s}
             disabled={!booted || busy}
             onClick={() => run(s)}
-            className="rounded-full border hairline px-3.5 py-2 text-[13px] leading-none text-paper/85 transition hover:border-signal hover:text-signal focus-visible:border-signal focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-full border hairline px-3.5 py-3 md:py-2 text-[13px] leading-none text-paper/85 transition hover:border-signal hover:text-signal focus-visible:border-signal focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             {s}
           </button>

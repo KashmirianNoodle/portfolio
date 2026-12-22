@@ -7,6 +7,7 @@ import { profile } from "../../data/content";
 import { prefersReducedMotion } from "../../lib/motion";
 import { buildLandDots } from "../../lib/landDots";
 
+const TOUCH = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
 const R = 2;
 const DEG = Math.PI / 180;
 
@@ -130,9 +131,20 @@ export default function LiveGlobe({ className = "" }) {
 
   return (
     <div ref={wrap} className={className} data-cursor="drag">
-      <Canvas frameloop={inView ? "always" : "never"} camera={{ position: [0, 0, 7.4], fov: 40 }} dpr={[1, 1.75]}>
+      {/* On touch screens the globe fills the first screen; dragging it would swallow every
+          swipe, so it only auto-rotates there and touches fall through to scroll the page.
+          Possible later: let touch users spin it too, with sideways swipes rotating the globe
+          and up/down swipes scrolling the page. That means touch-action: pan-y on the canvas,
+          OrbitControls rotating on the horizontal axis only (minPolarAngle = maxPolarAngle),
+          and checking it doesn't feel sticky on iOS Safari and Android Chrome. */}
+      <Canvas
+        frameloop={inView ? "always" : "never"}
+        camera={{ position: [0, 0, 7.4], fov: 40 }}
+        dpr={[1, 1.75]}
+        style={TOUCH ? { pointerEvents: "none" } : undefined}
+      >
         <Globe peers={list} me={me} />
-        <OrbitControls enablePan={false} enableZoom={false} autoRotate={!reduced} autoRotateSpeed={0.35} rotateSpeed={0.5} />
+        <OrbitControls enablePan={false} enableZoom={false} enableRotate={!TOUCH} autoRotate={!reduced} autoRotateSpeed={0.35} rotateSpeed={0.5} />
       </Canvas>
     </div>
   );

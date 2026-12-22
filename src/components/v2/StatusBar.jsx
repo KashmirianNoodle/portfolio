@@ -22,7 +22,7 @@ export default function StatusBar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b hairline bg-ink/80 backdrop-blur-xl">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center gap-4 px-4 md:px-8 font-mono text-[11px] uppercase tracking-[0.14em]">
-        <a href="#top" className="font-sans text-sm font-semibold normal-case tracking-normal text-paper">
+        <a href="#top" className="-my-2 py-3 font-sans text-sm font-semibold normal-case tracking-normal text-paper">
           mir<span className="text-signal">/</span>shafeeq
         </a>
 
@@ -55,7 +55,7 @@ export default function StatusBar() {
           ))}
         </nav>
 
-        <button className="md:hidden text-paper" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+        <button className="-mr-3 px-3 py-3.5 md:hidden text-paper" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
           {open ? "close" : "menu"}
         </button>
       </div>
