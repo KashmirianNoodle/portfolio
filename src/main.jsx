@@ -10,6 +10,7 @@ initBotId({
   protect: [
     { path: "/api/chat", method: "POST" },
     { path: "/api/visit", method: "POST" },
+    { path: "/api/design", method: "POST" },
   ],
 });
 

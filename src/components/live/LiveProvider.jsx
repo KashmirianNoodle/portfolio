@@ -100,6 +100,7 @@ export function LiveProvider({ children }) {
       })
       .on("broadcast", { event: "cursor" }, ({ payload }) => emit("cursor", payload))
       .on("broadcast", { event: "packet" }, ({ payload }) => emit("packet", payload))
+      .on("broadcast", { event: "design" }, ({ payload }) => emit("design", payload))
       .subscribe((status) => {
         if (disposed) return; // our own cleanup closing the channel
         if (status === "SUBSCRIBED") {

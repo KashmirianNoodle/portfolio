@@ -99,7 +99,7 @@ export async function isBot(req) {
 /* ---------------- rate limits ---------------- */
 
 // Durable limiter: a Supabase function shared by every server instance (see supabase/ai_guard.sql).
-async function supabaseTake(hash) {
+async function supabaseTake(hash, limits) {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
@@ -110,9 +110,9 @@ async function supabaseTake(hash) {
       headers: { apikey: key, ...(key.startsWith("sb_secret_") ? {} : { Authorization: `Bearer ${key}` }), "Content-Type": "application/json" },
       body: JSON.stringify({
         p_ip: hash,
-        p_per_min: LIMITS.perMinute,
-        p_per_day: LIMITS.perDay,
-        p_global_day: LIMITS.globalPerDay,
+        p_per_min: limits.perMinute,
+        p_per_day: limits.perDay,
+        p_global_day: limits.globalPerDay,
       }),
       signal: AbortSignal.timeout(2500),
     });
@@ -129,7 +129,7 @@ async function supabaseTake(hash) {
 
 // Fallback limiter, per warm instance. Weaker (instances don't share it) but never absent.
 const mem = new Map();
-function memoryTake(hash) {
+function memoryTake(hash, limits) {
   const now = Date.now();
   const day = new Date().toISOString().slice(0, 10);
   const bump = (k, ttl) => {
@@ -142,16 +142,18 @@ function memoryTake(hash) {
   const g = bump(`g:${day}`, 86_400_000);
   const d = bump(`d:${hash}:${day}`, 86_400_000);
   const m = bump(`m:${hash}`, 60_000);
-  if (g > LIMITS.globalPerDay) return "global";
-  if (d > LIMITS.perDay) return "day";
-  if (m > LIMITS.perMinute) return "minute";
+  if (g > limits.globalPerDay) return "global";
+  if (d > limits.perDay) return "day";
+  if (m > limits.perMinute) return "minute";
   return "ok";
 }
 
-export async function takeQuota(hash) {
-  const local = memoryTake(hash); // always counted, so a Supabase outage can't remove limits
+// `hash` can carry a scope prefix (e.g. "design:<iphash>") so features get separate per-visitor budgets.
+// The daily global counter is shared by every AI feature.
+export async function takeQuota(hash, limits = LIMITS) {
+  const local = memoryTake(hash, limits); // always counted, so a Supabase outage can't remove limits
   if (local !== "ok") return local;
-  return (await supabaseTake(hash)) ?? "ok";
+  return (await supabaseTake(hash, limits)) ?? "ok";
 }
 
 export const LIMIT_MESSAGES = {

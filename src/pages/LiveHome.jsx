@@ -47,8 +47,8 @@ export default function LiveHome() {
       <Section
         id="stack"
         index="03"
-        label="playground · simulated stack"
-        title={<>Don't take my word for it. <span className="font-serif italic font-normal text-signal">Send a request.</span></>}
+        label="playground · system designer"
+        title={<>Don't take my word for it. <span className="font-serif italic font-normal text-signal">Give me a problem.</span></>}
       >
         <LiveArchitecture />
       </Section>
