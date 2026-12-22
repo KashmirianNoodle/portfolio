@@ -5,6 +5,7 @@ import Preloader from "./Preloader";
 import CustomCursor from "./CustomCursor";
 import { LiveProvider } from "./live/LiveProvider";
 import GhostCursors from "./live/GhostCursors";
+import CommandPalette from "./CommandPalette";
 import { useVisitorTracking } from "../hooks/useVisitorTracking";
 
 function ScrollProgress() {
@@ -24,6 +25,7 @@ export default function Layout() {
         <StatusBar />
         <ScrollProgress />
         <GhostCursors />
+        <CommandPalette />
         <main>
           <Outlet />
         </main>
