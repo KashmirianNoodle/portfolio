@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useLive } from "../live/LiveProvider";
@@ -21,7 +21,30 @@ export default function StatusBar() {
   const [open, setOpen] = useState(false);
   const online = Math.max(1, peers.length);
 
+  // Esc also closes the phone menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
+    <>
+    {/* Tap anywhere outside the open phone menu to close it. It sits beside the header,
+        not inside: the header's backdrop-blur would shrink a fixed child to the header's size. */}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-ink/50 md:hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onPointerDown={() => setOpen(false)}
+        />
+      )}
+    </AnimatePresence>
     <header className="fixed inset-x-0 top-0 z-50 border-b hairline bg-ink/80 backdrop-blur-xl">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center gap-4 px-4 md:px-8 font-mono text-[11px] uppercase tracking-[0.14em]">
         <a href="#top" className="-my-2 py-3 font-sans text-sm font-semibold normal-case tracking-normal text-paper">
@@ -108,5 +131,6 @@ export default function StatusBar() {
         )}
       </AnimatePresence>
     </header>
+    </>
   );
 }
