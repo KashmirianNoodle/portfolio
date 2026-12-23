@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Lock, RefreshCw, Bot, User } from "lucide-react";
+import { Lock, RefreshCw, Bot, User, Mail, Check, CornerUpLeft } from "lucide-react";
 import { parseTimestamp } from "../lib/time";
 import { relTime, useNow } from "../lib/clock";
 
@@ -40,6 +40,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [audience, setAudience] = useState("people"); // people | bots | all
   const [tab, setTab] = useState("active"); // active | all
+  const [messages, setMessages] = useState(null); // null until supabase/messages.sql has run
+  const [view, setView] = useState("visitors"); // visitors | inbox
   const now = useNow(5000);
 
   const lock = () => {
@@ -65,6 +67,7 @@ export default function Dashboard() {
       sessionStorage.setItem(KEY_STORE, k);
       setError("");
       setRows(data.visitors);
+      setMessages(data.messages ?? null);
       setUpdated(Date.now());
     } catch {
       setError("Network error, retrying…");
@@ -79,6 +82,19 @@ export default function Dashboard() {
     const t = setInterval(() => document.visibilityState === "visible" && load(key), REFRESH_MS);
     return () => clearInterval(t);
   }, [key, load]);
+
+  const markRead = async (id) => {
+    setMessages((list) => list?.map((m) => (m.id === id && !m.read_at ? { ...m, read_at: new Date().toISOString() } : m)));
+    try {
+      await fetch("/api/dashboard", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ read: id }),
+      });
+    } catch {
+      /* stays read locally; the next refresh shows the server state */
+    }
+  };
 
   /* ---------------- login ---------------- */
   if (!key || rows === null) {
@@ -124,6 +140,7 @@ export default function Dashboard() {
   }
 
   /* ---------------- data ---------------- */
+  const unread = messages?.filter((m) => !m.read_at).length || 0;
   const people = rows.filter((v) => !isBot(v));
   const bots = rows.filter(isBot);
   const scoped = audience === "people" ? people : audience === "bots" ? bots : rows;
@@ -159,7 +176,22 @@ export default function Dashboard() {
             <a href="/" className="text-sm font-semibold tracking-tight">
               mir<span className="text-signal">/</span>shafeeq
             </a>
-            <span className="label hidden sm:inline">internal · visitors</span>
+            <nav className="flex rounded-full border hairline p-0.5 font-mono text-[11px]" aria-label="Dashboard view">
+              {[
+                ["visitors", "Visitors", User],
+                ["inbox", "Inbox", Mail],
+              ].map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  onClick={() => setView(id)}
+                  aria-current={view === id ? "page" : undefined}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1 transition ${view === id ? "bg-paper text-ink" : "text-dust hover:text-paper"}`}
+                >
+                  <Icon size={11} /> {label}
+                  {id === "inbox" && unread > 0 && <span className="rounded-full bg-signal px-1.5 text-[10px] leading-4 text-ink">{unread}</span>}
+                </button>
+              ))}
+            </nav>
           </div>
           <div className="flex items-center gap-3">
             <span className="label flex items-center gap-2">
@@ -176,6 +208,9 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {view === "inbox" ? (
+        <Inbox messages={messages} unread={unread} now={now} onRead={markRead} />
+      ) : (
       <main className="mx-auto max-w-[1400px] px-4 py-10 md:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[0.95]">
@@ -319,6 +354,67 @@ export default function Dashboard() {
           )}
         </section>
       </main>
+      )}
     </div>
+  );
+}
+
+const TOPIC_LABEL = { job: "A job", project: "A project", hello: "Just saying hi" };
+
+function Inbox({ messages, unread, now, onRead }) {
+  return (
+    <main className="mx-auto max-w-[900px] px-4 py-10 md:px-8">
+      <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[0.95]">
+        Inbox<span className="font-serif italic font-normal text-signal">.</span>
+      </h1>
+      <p className="label mt-3">
+        {messages === null ? "not set up" : `${messages.length} message${messages.length === 1 ? "" : "s"} · ${unread} unread`}
+      </p>
+
+      {messages === null ? (
+        <p className="mt-8 rounded-2xl border hairline bg-coal p-6 font-mono text-sm text-dust">
+          The messages table doesn't exist yet. Run <span className="text-paper">supabase/messages.sql</span> in the Supabase SQL editor.
+          Until then, contact-form messages still arrive by email.
+        </p>
+      ) : messages.length === 0 ? (
+        <p className="mt-8 rounded-2xl border hairline bg-coal p-10 text-center font-mono text-sm text-dust">No messages yet.</p>
+      ) : (
+        <ul className="mt-8 space-y-3">
+          {messages.map((m) => {
+            const at = parseTimestamp(m.created_at);
+            const isNew = !m.read_at;
+            return (
+              <li key={m.id} className={`rounded-2xl border bg-coal p-5 transition ${isNew ? "border-signal/50" : "hairline"}`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {isNew && <span className="h-2 w-2 rounded-full bg-signal" title="unread" />}
+                  <span className="font-semibold">{m.name}</span>
+                  <a href={`mailto:${m.email}`} className="font-mono text-xs text-dust hover:text-signal">{m.email}</a>
+                  <span className="rounded-full border hairline px-2.5 py-0.5 font-mono text-[10px] text-paper/80">{TOPIC_LABEL[m.topic] || m.topic}</span>
+                  <span className="ml-auto font-mono text-[11px] text-dust" title={new Date(at).toLocaleString()}>
+                    {relTime(at, now)}{m.country ? ` · ${m.country}` : ""}
+                  </span>
+                </div>
+                <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-paper/90">{m.body}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <a
+                    href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${TOPIC_LABEL[m.topic] || "your message"}`)}`}
+                    onClick={() => onRead(m.id)}
+                    className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-ink transition hover:bg-signal"
+                  >
+                    <CornerUpLeft size={11} /> reply
+                  </a>
+                  {isNew && (
+                    <button onClick={() => onRead(m.id)} className="flex items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-dust transition hover:border-signal hover:text-signal">
+                      <Check size={11} /> mark read
+                    </button>
+                  )}
+                  <span className={`ml-auto ${m.emailed ? "text-dust" : "text-signal"}`}>{m.emailed ? "emailed" : "email failed · only here"}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
   );
 }

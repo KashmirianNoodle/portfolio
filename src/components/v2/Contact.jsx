@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import Section from "./Section";
+import ContactForm from "./ContactForm";
 import Magnetic from "../Magnetic";
 import { useLive } from "../live/LiveProvider";
 import { profile } from "../../data/content";
@@ -35,37 +36,43 @@ export default function Contact() {
           <span className="font-serif italic font-normal text-signal">stays up.</span>
         </h2>
 
-        <div className="mt-14 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <Magnetic>
-              <button
-                onClick={copy}
-                data-cursor={copied ? "copied" : "copy"}
-                className="flex items-center gap-3 rounded-full bg-paper px-7 py-4 text-lg font-medium text-ink transition hover:bg-signal"
-              >
-                {profile.email}
-                {copied ? <Check size={18} /> : <Copy size={18} />}
-              </button>
-            </Magnetic>
-            {[
-              ["LinkedIn", profile.linkedin],
-              ["GitHub", profile.github],
-              ["Résumé", profile.resume],
-            ].map(([label, href]) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="flex items-center gap-1 rounded-full border border-paper/25 px-5 py-4 transition hover:border-signal hover:text-signal"
-              >
-                {label} <ArrowUpRight size={16} />
-              </a>
-            ))}
+        <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end">
+          <ContactForm />
+          <div className="flex flex-col gap-8">
+            <div>
+              <p className="label mb-4">or reach me directly</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Magnetic>
+                  <button
+                    onClick={copy}
+                    data-cursor={copied ? "copied" : "copy"}
+                    className="flex items-center gap-3 rounded-full bg-paper px-7 py-4 text-lg font-medium text-ink transition hover:bg-signal"
+                  >
+                    {profile.email}
+                    {copied ? <Check size={18} /> : <Copy size={18} />}
+                  </button>
+                </Magnetic>
+                {[
+                  ["LinkedIn", profile.linkedin],
+                  ["GitHub", profile.github],
+                  ["Résumé", profile.resume],
+                ].map(([label, href]) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    className="flex items-center gap-1 rounded-full border border-paper/25 px-5 py-4 transition hover:border-signal hover:text-signal"
+                  >
+                    {label} <ArrowUpRight size={16} />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <p className="label max-w-xs">
+              It's <span className="text-paper">{timeIn(profile.timezone, now, { second: undefined })}</span> in India (UTC+5:30). Working remotely with teams across US & EU hours.
+            </p>
           </div>
-          <p className="label max-w-xs md:text-right">
-            It's <span className="text-paper">{timeIn(profile.timezone, now, { second: undefined })}</span> in India (UTC+5:30). Working remotely with teams across US & EU hours.
-          </p>
         </div>
       </Section>
 

@@ -1,7 +1,8 @@
-// GET /api/dashboard: visitor rows for the admin dashboard.
+// GET  /api/dashboard: visitor rows and contact messages for the admin dashboard.
+// POST /api/dashboard { read: <message id> }: marks a message as read.
 // Needs `Authorization: Bearer <DASHBOARD_KEY>`; the key lives only in server env vars.
 import { timingSafeEqual, createHash } from "node:crypto";
-import { clientIp } from "./_guard.js";
+import { clientIp, readJson } from "./_guard.js";
 import { sb, supabaseReady } from "./_supabase.js";
 
 // Brute-force brake: 8 wrong keys per IP per 15 minutes (per instance).
@@ -28,7 +29,7 @@ const json = (res, status, data) => {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
-  if (req.method !== "GET") return json(res, 405, { error: "method" });
+  if (req.method !== "GET" && req.method !== "POST") return json(res, 405, { error: "method" });
 
   const expected = process.env.DASHBOARD_KEY;
   if (!expected || expected.length < 12 || !supabaseReady()) return json(res, 503, { error: "Dashboard is not configured." });
@@ -43,7 +44,29 @@ export default async function handler(req, res) {
     return json(res, 401, { error: "Wrong key." });
   }
 
-  const r = await sb("visitors?select=*&order=last_seen.desc&limit=5000");
+  if (req.method === "POST") {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch {
+      return json(res, 400, { error: "Bad request." });
+    }
+    const id = Number(body.read);
+    if (!Number.isSafeInteger(id) || id < 1) return json(res, 400, { error: "Bad id." });
+    const u = await sb(`messages?id=eq.${id}&read_at=is.null`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ read_at: new Date().toISOString() }),
+    });
+    return json(res, u.ok ? 200 : 502, { ok: u.ok });
+  }
+
+  const [r, m] = await Promise.all([
+    sb("visitors?select=*&order=last_seen.desc&limit=5000"),
+    sb("messages?select=id,created_at,name,email,topic,body,country,emailed,read_at&order=created_at.desc&limit=500"),
+  ]);
   if (!r.ok) return json(res, 502, { error: "Could not load visitors." });
-  return json(res, 200, { visitors: await r.json(), now: new Date().toISOString() });
+  // messages is null until supabase/messages.sql has been run.
+  const messages = m.ok ? await m.json() : null;
+  return json(res, 200, { visitors: await r.json(), messages, now: new Date().toISOString() });
 }

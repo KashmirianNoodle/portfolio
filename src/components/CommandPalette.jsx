@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Briefcase, Copy, FileText, Github, Hash, Linkedin, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Briefcase, Copy, FileText, Github, Hash, Linkedin, MessageSquare, Send, Sparkles } from "lucide-react";
 import { experience, profile } from "../data/content";
 import { prefersReducedMotion } from "../lib/motion";
 
@@ -61,6 +61,17 @@ export default function CommandPalette() {
   const items = useMemo(
     () => [
       ...SECTIONS.map(([id, label, keywords]) => ({ id: `go-${id}`, group: "Go to", label, keywords, icon: Hash, run: () => go(id) })),
+      {
+        id: "write-message",
+        group: "Actions",
+        label: "Write me a message",
+        keywords: "contact form email hire reach send",
+        icon: MessageSquare,
+        run: () => {
+          go("contact");
+          setTimeout(() => document.getElementById("contact-name")?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 900);
+        },
+      },
       {
         id: "copy-email",
         group: "Actions",
